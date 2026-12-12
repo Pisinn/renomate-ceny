@@ -1,0 +1,450 @@
+{
+    "version": 1,
+    "date": "12/2026",
+    "prices": {
+        "CONCRETE_READY": {
+            "czk": 4300.0,
+            "source": "Skanska 2026"
+        },
+        "CONCRETE_MIX": {
+            "czk": 4.4,
+            "source": "Hornbach 2026"
+        },
+        "CEMENT": {
+            "czk": 5.0,
+            "source": "Hornbach 2026"
+        },
+        "SAND": {
+            "czk": 550.0,
+            "source": "Zemina Praha 2026"
+        },
+        "GRAVEL": {
+            "czk": 800.0,
+            "source": "Zemina Praha 2026"
+        },
+        "WATER": {
+            "czk": 0.1,
+            "source": "odhad"
+        },
+        "FORMWORK": {
+            "czk": 250.0,
+            "source": "Hornbach 2026"
+        },
+        "KARI_MESH": {
+            "czk": 105.0,
+            "source": "Hornbach 2026"
+        },
+        "REBAR": {
+            "czk": 25.0,
+            "source": "Hornbach 2026"
+        },
+        "STIRRUPS": {
+            "czk": 15.0,
+            "source": "odhad (Ø6 Hornbach)"
+        },
+        "BLOCKS": {
+            "czk": 185.0,
+            "source": "Hornbach 2026"
+        },
+        "BLOCKS_AAC_300": {
+            "czk": 226.0,
+            "source": "Hornbach 2026"
+        },
+        "BLOCKS_CERAMIC_440": {
+            "czk": 150.0,
+            "source": "DEK 2026"
+        },
+        "BLOCKS_CERAMIC_300": {
+            "czk": 90.0,
+            "source": "DEK 2026"
+        },
+        "BLOCKS_PARTITION": {
+            "czk": 95.0,
+            "source": "Hornbach 2026"
+        },
+        "BLOCKS_CERAMIC_500": {
+            "czk": 350.0,
+            "source": "ceník Wienerberger 2026 (Porotherm 50)"
+        },
+        "BLOCKS_SILICATE": {
+            "czk": 70.0,
+            "source": "orientačně"
+        },
+        "OSB": {
+            "czk": 200.0,
+            "source": "Hornbach 2026 (OSB 3, 15 mm)"
+        },
+        "MASONRY_GLUE": {
+            "czk": 8.0,
+            "source": "Hornbach 2026"
+        },
+        "MASONRY_MORTAR": {
+            "czk": 4.5,
+            "source": "Hornbach 2026"
+        },
+        "LINTEL": {
+            "czk": 400.0,
+            "source": "Hornbach 2026"
+        },
+        "WATERPROOFING": {
+            "czk": 170.0,
+            "source": "Hornbach 2026"
+        },
+        "FLOOR_EPS": {
+            "czk": 260.0,
+            "source": "Hornbach 2026"
+        },
+        "SCREED_ANHYDRITE": {
+            "czk": 4800.0,
+            "source": "anhytop.cz 2026"
+        },
+        "SCREED_CEMENT": {
+            "czk": 5.0,
+            "source": "Hornbach 2026"
+        },
+        "EDGE_STRIP": {
+            "czk": 15.0,
+            "source": "Hornbach 2026"
+        },
+        "TIMBER": {
+            "czk": 12000.0,
+            "source": "ceníky pil 2026"
+        },
+        "ROOF_TILES": {
+            "czk": 50.0,
+            "source": "zbozi.cz 2026"
+        },
+        "ROOF_SHEET": {
+            "czk": 300.0,
+            "source": "Hornbach 2026"
+        },
+        "RIDGE": {
+            "czk": 120.0,
+            "source": "DEK 2026 (orientačně)"
+        },
+        "RIDGE_METAL": {
+            "czk": 300.0,
+            "source": "Hornbach 2026"
+        },
+        "BATTENS": {
+            "czk": 45.0,
+            "source": "Hornbach 2026"
+        },
+        "COUNTER_BATTENS": {
+            "czk": 25.0,
+            "source": "Hornbach 2026"
+        },
+        "ROOF_MEMBRANE": {
+            "czk": 30.0,
+            "source": "Hornbach 2026"
+        },
+        "GUTTER": {
+            "czk": 250.0,
+            "source": "Hornbach 2026 (vč. háků)"
+        },
+        "DOWNPIPE": {
+            "czk": 1300.0,
+            "source": "Hornbach 2026"
+        },
+        "ROOF_WOOL": {
+            "czk": 140.0,
+            "source": "Hornbach 2026"
+        },
+        "FLAT_MEMBRANE": {
+            "czk": 250.0,
+            "source": "orientačně"
+        },
+        "VAPOR_BARRIER": {
+            "czk": 25.0,
+            "source": "Hornbach 2026"
+        },
+        "ROOF_EPS": {
+            "czk": 275.0,
+            "source": "zbozi.cz 2026"
+        },
+        "ROOF_DRAIN": {
+            "czk": 2500.0,
+            "source": "Hornbach 2026"
+        },
+        "PARAPET_FLASHING": {
+            "czk": 600.0,
+            "source": "orientačně"
+        },
+        "CEILING_BEAM": {
+            "czk": 750.0,
+            "source": "Wienerberger 2026"
+        },
+        "CEILING_INSERT": {
+            "czk": 150.0,
+            "source": "Wienerberger 2026"
+        },
+        "CHIMNEY_SYSTEM": {
+            "czk": 3000.0,
+            "source": "Hornbach (Heluz) 2026"
+        },
+        "CHIMNEY_KIT": {
+            "czk": 7500.0,
+            "source": "orientačně"
+        },
+        "CHIMNEY_CAP": {
+            "czk": 5000.0,
+            "source": "Schiedel 2026"
+        },
+        "PIPE_WATER": {
+            "czk": 45.0,
+            "source": "Kaufland 2026"
+        },
+        "PIPE_SEWER": {
+            "czk": 270.0,
+            "source": "zbozi.cz 2026 (KG 150)"
+        },
+        "WARNING_TAPE": {
+            "czk": 3.0,
+            "source": "Hornbach 2026"
+        },
+        "FENCE_MESH": {
+            "czk": 95.0,
+            "source": "Hornbach 2026"
+        },
+        "FENCE_PANEL": {
+            "czk": 750.0,
+            "source": "Hornbach 2026"
+        },
+        "FENCE_POST": {
+            "czk": 300.0,
+            "source": "Hornbach 2026"
+        },
+        "TENSION_WIRE": {
+            "czk": 3.5,
+            "source": "Kaufland 2026"
+        },
+        "GUTTER_ONLY": {
+            "czk": 110.0,
+            "source": "Hornbach 2026 (Bravo pozink 3 m)"
+        },
+        "GUTTER_HOOK": {
+            "czk": 75.0,
+            "source": "Kaufland 2026"
+        },
+        "GUTTER_JOINT": {
+            "czk": 120.0,
+            "source": "orientačně"
+        },
+        "GUTTER_END": {
+            "czk": 90.0,
+            "source": "orientačně"
+        },
+        "GUTTER_CORNER": {
+            "czk": 350.0,
+            "source": "orientačně"
+        },
+        "GUTTER_OUTLET": {
+            "czk": 200.0,
+            "source": "Kaufland 2026 (175–270 Kč)"
+        },
+        "DOWNPIPE_PIPE": {
+            "czk": 115.0,
+            "source": "Hornbach 2026 (Bravo pozink 3 m)"
+        },
+        "DOWNPIPE_ELBOW": {
+            "czk": 235.0,
+            "source": "Hornbach 2026"
+        },
+        "DOWNPIPE_BRACKET": {
+            "czk": 100.0,
+            "source": "orientačně"
+        },
+        "PAVERS": {
+            "czk": 500.0,
+            "source": "Hornbach 2026 (Holland kombi 6 cm)"
+        },
+        "PAVERS_8": {
+            "czk": 600.0,
+            "source": "Hornbach 2026 (Alterno 8 cm)"
+        },
+        "GRIT": {
+            "czk": 450.0,
+            "source": "ceník lomu (bez dopravy)"
+        },
+        "CURB": {
+            "czk": 92.0,
+            "source": "Hornbach 2026 (100×25×5)"
+        },
+        "GEOTEXTILE": {
+            "czk": 20.0,
+            "source": "orientačně"
+        },
+        "HEATING_PIPE": {
+            "czk": 30.0,
+            "source": "Hornbach 2026"
+        },
+        "HEATING_BOARD": {
+            "czk": 300.0,
+            "source": "Hornbach 2026 (nopová deska 30 mm)"
+        },
+        "PE_FOIL": {
+            "czk": 15.0,
+            "source": "orientačně"
+        },
+        "TILES_FLOOR": {
+            "czk": 600.0,
+            "source": "Hornbach 2026"
+        },
+        "TILES_WALL": {
+            "czk": 550.0,
+            "source": "Hornbach 2026"
+        },
+        "WATERPROOF_SLURRY": {
+            "czk": 148.0,
+            "source": "Hornbach 2026 (Ceresit CL 51)"
+        },
+        "SEALING_TAPE": {
+            "czk": 45.0,
+            "source": "orientačně"
+        },
+        "SEALING_CORNER": {
+            "czk": 90.0,
+            "source": "orientačně"
+        },
+        "SEALING_COLLAR": {
+            "czk": 80.0,
+            "source": "orientačně"
+        },
+        "PRIMER": {
+            "czk": 100.0,
+            "source": "Hornbach 2026 (Ceresit CT 17)"
+        },
+        "SILICONE": {
+            "czk": 150.0,
+            "source": "Hornbach 2026 (310 ml)"
+        },
+        "WINDOW": {
+            "czk": 6500.0,
+            "source": "orientačně"
+        },
+        "ENTRANCE_DOOR": {
+            "czk": 35000.0,
+            "source": "Hornbach 2026"
+        },
+        "INSULATION_EPS": {
+            "czk": 330.0,
+            "source": "Hornbach 2026"
+        },
+        "INSULATION_WOOL": {
+            "czk": 750.0,
+            "source": "Isover 2026"
+        },
+        "ETICS_ADHESIVE": {
+            "czk": 11.0,
+            "source": "Hornbach 2026"
+        },
+        "ANCHORS": {
+            "czk": 10.0,
+            "source": "Hornbach 2026"
+        },
+        "MESH": {
+            "czk": 25.0,
+            "source": "Hornbach 2026"
+        },
+        "RENDER": {
+            "czk": 66.0,
+            "source": "Hornbach 2026"
+        },
+        "RENDER_PRIMER": {
+            "czk": 100.0,
+            "source": "orientačně"
+        },
+        "STARTER_PROFILE": {
+            "czk": 105.0,
+            "source": "Hornbach 2026"
+        },
+        "CORNER_BEAD": {
+            "czk": 35.0,
+            "source": "orientačně"
+        },
+        "PLASTER_BASE": {
+            "czk": 5.0,
+            "source": "Hornbach 2026"
+        },
+        "PLASTER_FINE": {
+            "czk": 7.0,
+            "source": "Hornbach 2026"
+        },
+        "PLASTER_GYPSUM": {
+            "czk": 8.5,
+            "source": "Hornbach 2026"
+        },
+        "SKIM_COAT": {
+            "czk": 18.0,
+            "source": "Hornbach 2026 (orientačně)"
+        },
+        "SELF_LEVELING": {
+            "czk": 16.0,
+            "source": "Hornbach 2026"
+        },
+        "DRYWALL_BOARD": {
+            "czk": 90.0,
+            "source": "Hornbach 2026"
+        },
+        "CW_PROFILE": {
+            "czk": 40.0,
+            "source": "Hornbach 2026"
+        },
+        "UW_PROFILE": {
+            "czk": 36.0,
+            "source": "Hornbach 2026"
+        },
+        "CD_PROFILE": {
+            "czk": 30.0,
+            "source": "Hornbach 2026"
+        },
+        "UD_PROFILE": {
+            "czk": 38.0,
+            "source": "Hornbach 2026"
+        },
+        "HANGERS": {
+            "czk": 9.0,
+            "source": "Hornbach 2026"
+        },
+        "DRYWALL_SCREWS": {
+            "czk": 0.4,
+            "source": "Hornbach 2026"
+        },
+        "JOINT_FILLER": {
+            "czk": 42.0,
+            "source": "Hornbach 2026"
+        },
+        "ACOUSTIC_WOOL": {
+            "czk": 85.0,
+            "source": "Hornbach 2026"
+        },
+        "TILES": {
+            "czk": 600.0,
+            "source": "Hornbach 2026"
+        },
+        "TILE_ADHESIVE": {
+            "czk": 11.0,
+            "source": "Hornbach 2026"
+        },
+        "GROUT": {
+            "czk": 70.0,
+            "source": "Hornbach 2026"
+        },
+        "LAMINATE": {
+            "czk": 330.0,
+            "source": "Hornbach 2026"
+        },
+        "UNDERLAY": {
+            "czk": 32.0,
+            "source": "Hornbach 2026"
+        },
+        "SKIRTING": {
+            "czk": 80.0,
+            "source": "Hornbach 2026"
+        },
+        "PAINT": {
+            "czk": 65.0,
+            "source": "Hornbach 2026"
+        }
+    }
+}
