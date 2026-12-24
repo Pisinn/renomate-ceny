@@ -52,7 +52,8 @@ Pro dospělého, který ví, co chce říct, ale při mluvení se zasekává a p
 
 ## Přístupy
 
-- **A) Webová aplikace přidaná na plochu telefonu, bez AI. Vybráno.** Funguje na Androidu i iPhonu bez obchodu, bez účtu a bez provozních nákladů. Nevýhoda: radu si dává uživatel sám.
+- **A) Aplikace pro Android (APK), bez AI. Vybráno.** Bez obchodu, účtu a provozních nákladů, nahrávky zůstávají v telefonu a připomínky fungují bez serveru. Nevýhody: neběží na iPhonu a radu si dává uživatel sám.
+- **A2) Webová aplikace na ploše telefonu.** Původní volba. Zamítnuto: telefon může nahrávky smazat a připomínky potřebují server.
 - **B) Totéž a AI hodnotí nahrávku.** Konkrétnější rady, ale stojí peníze, řeč odchází z telefonu a spolehlivost v češtině není ověřená. Možný další krok.
 - **C) AI hraje druhou stranu.** Nejblíž rozhovoru, nejsložitější. Až po B.
 
@@ -60,7 +61,7 @@ Pro dospělého, který ví, co chce říct, ale při mluvení se zasekává a p
 
 - Nahrávky neopouštějí telefon. Jde je smazat jednotlivě i všechny.
 - Ukládá se první a poslední pokus každé lekce, ostatní se zahodí.
-- Telefon může data webové aplikace smazat, hlavně iPhone. Aplikace proto požádá o trvalé uložení a nabídne zálohu do souboru a obnovu z něj.
+- Aplikace nemá povolení k internetu. Odinstalací se data smažou; záloha do souboru v první verzi není.
 - Bez povoleného mikrofonu jde lekce projít i splnit, jen bez poslechu.
 - Funguje bez internetu.
 - Lekce jsou psané vlastními slovy a mají odkaz na zdroj. Nic se nepřekládá ani nekopíruje z cizích učebnic.
@@ -68,17 +69,18 @@ Pro dospělého, který ví, co chce říct, ale při mluvení se zasekává a p
 
 ## Co v první verzi není
 
-AI, účty, synchronizace, video, body a odznaky, platby, sdílení a připomínky. Připomínky by potřebovaly server; stačí budík nebo DueWatch.
+AI, účty, synchronizace, video, body a odznaky, platby, sdílení a záloha. Lekce 2. až 4. týdne přibydou po vyzkoušení prvního týdne.
 
 ## Volby autora návrhu, které lze změnit
 
 - Pracovní název Nahlas a oslovení tykáním.
-- Obyčejné HTML, CSS a JavaScript bez knihoven.
-- Vlastní repozitář. Do `renomate-ceny` aplikace nepatří, ten slouží jako ceník.
+- Obrazovky v HTML a JavaScriptu uvnitř aplikace, bez knihoven.
+- Jedna denní připomínka v čase podle uživatele.
+- Aplikace je zatím ve složce `nahlas/`. Později patří do vlastního repozitáře, `renomate-ceny` slouží jako ceník.
 
 ## Ověření
 
 - Ještě před stavbou: pár dní zkoušet lekce 1. týdne jen s diktafonem a podle toho upravit texty.
-- Automatický test postupu lekcemi, zálohy a obnovy.
-- Nahrání, přehrání a znovuotevření na skutečném Androidu a iPhonu.
+- Automatický test postupu lekcemi, nahrávání a deníku.
+- Nahrání, přehrání a znovuotevření na skutečném Androidu.
 - Po 4 týdnech vlastní používání proti cílům výše. Teprve pak rozhodnout o B a dlouhém programu.

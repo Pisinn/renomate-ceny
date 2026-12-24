@@ -1,0 +1,81 @@
+// Texty lekcí. rec = nahrávka v sekundách, skryt = neposlouchat hned, rozbor = odhad a rozbor, pole = textové políčko.
+const LEKCE = [
+  {
+    nazev: 'Začátek a záchranné věty',
+    tip: 'Zaseknout se může každý. Pomáhá mít připraveno, co říct. Vyber si tři věty, které zní jako ty.',
+    kroky: [
+      { text: 'Každou záchrannou větu řekni třikrát nahlas, v klidu.', vety: true },
+      { text: 'Mluv 2 minuty na téma „Co mě baví a proč“. Když se zasekneš, použij záchrannou větu a pokračuj.', rec: 120, skryt: true },
+      { text: 'Ještě minutu mluv o tomtéž bez nahrávání.' },
+      { text: 'Co šlo líp, než jsi čekal?', pole: true },
+    ],
+    ukol: 'Jednou dnes použij záchrannou větu v běžném hovoru, i když ji zrovna nepotřebuješ.',
+    ticho: 'Uprav si své tři věty a v duchu je zopakuj. První nahrávku doplň večer.',
+    kratce: 'Řekni nahlas každou záchrannou větu dvakrát.',
+  },
+  {
+    nazev: 'Popiš svůj den',
+    tip: 'Mluv pomaleji, než je ti příjemné. Tobě to přijde divné, posluchači to většinou připadá klidné.',
+    kroky: [
+      { text: 'Minutu popisuj dnešní den od rána, bez nahrávání.' },
+      { text: 'Totéž znovu, ale vyber jen tři věci. Mezi nimi se nadechni.', rec: 120 },
+      { text: 'Vyprávěj to jako kamarádovi a přidej, co tě potěšilo nebo naštvalo. Zhruba 3 minuty.' },
+      { text: 'Jedna věc, kterou zítra zkusím jinak:', pole: true },
+    ],
+    ukol: 'Až se tě někdo zeptá „jak se máš“, řekni místo „dobrý“ jednu konkrétní věc.',
+    ticho: '„Telefonát“: telefon k uchu a tiše vyprávěj svůj den.',
+    kratce: 'Řekni nahlas tři věci, které se dnes staly.',
+  },
+  {
+    nazev: 'Pauza místo „ééé“',
+    tip: '„Ééé“ je normální, mozek hledá slovo. Nejde o to dostat se na nulu. Jen zkus občas zavřít pusu, nadechnout se a pokračovat.',
+    kroky: [
+      { text: 'Mluv minutu: „Jak se dostanu z domova do práce“.', rec: 60 },
+      { text: 'Rozbor nahrávky', rozbor: 'Slovo, které se nejčastěji opakuje:' },
+      { text: 'Nahraj totéž znovu. Když to slovo přichází, mlč.', rec: 60 },
+      { text: 'Potřetí bez nahrávání, uvolněně.' },
+    ],
+    ukol: 'Než dnes někomu odpovíš, jednou se nadechni.',
+    ticho: 'Poslouchej lidi kolem. Kdy dělají pauzu? Komu „ééé“ vůbec nevadí?',
+    kratce: 'Minutu mluv o čemkoli a jednou schválně tři vteřiny mlč.',
+  },
+  {
+    nazev: 'Popiš, co vidíš',
+    tip: 'Když nevíš, co říct, začni tím, co je před tebou. Popis nepotřebuje názor ani nápad, takže se začíná snáz.',
+    kroky: [
+      { text: 'Minutu nahlas popisuj místnost, kde jsi.' },
+      { text: 'Popiš místo, kde je ti dobře. Začni větou „Je tam jedna věc, kterou mám nejradši…“', rec: 120 },
+      { text: 'Vyber si předmět na dosah a minutu ho „prodávej“. Klidně přeháněj.' },
+      { text: 'Jedna věc, kterou zítra zkusím jinak:', pole: true },
+    ],
+    ukol: 'Řekni někomu jednu věc, které sis všiml. „Máš nový hrnek.“ Stačí.',
+    ticho: 'V duchu popiš celými větami místo, kde právě jsi.',
+    kratce: 'Třicet vteřin popisuj nahlas, co je na stole.',
+  },
+  {
+    nazev: 'Názor na lehké téma',
+    tip: 'Na názor stačí tři věty: co si myslím, proč, příklad. „Mám radši hory než moře. Nevydržím ležet. Loni jsem u moře druhý den hledal, kam vyrazit.“',
+    kroky: [
+      { text: 'Vyber tři témata: hory nebo moře, ráno nebo večer, kniha nebo film, pes nebo kočka, vařit nebo objednat. Na každé řekni nahlas tři věty. Nezačínej „já nevím“ ani „asi“.' },
+      { text: 'Nejlepší z nich nahraj jako minutový názor.', rec: 60 },
+      { text: 'Teď minutu haj opačný názor.' },
+      { text: 'Jedna věc, kterou zítra zkusím jinak:', pole: true },
+    ],
+    ukol: 'Řekni dnes jeden názor na maličkost a přidej důvod. „Dám si tohle, protože…“',
+    ticho: 'Napiš do poznámek tři věty k jednomu tématu a v duchu je řekni.',
+    kratce: 'Jedno téma, tři věty nahlas.',
+  },
+  {
+    nazev: 'Doptávání',
+    tip: 'V hovoru nemusíš být zajímavý, stačí se zajímat. Ptej se na to, co druhý právě řekl. „Byl jsem na horách.“ „Kde přesně? Co bylo nejlepší?“',
+    kroky: [
+      { text: 'Ke každé větě vymysli nahlas dvě otázky: „Včera jsem se vůbec nevyspal.“ „Začal jsem běhat.“ „V práci je teď blázinec.“ „Jedeme v létě do Itálie.“' },
+      { text: 'Mluv minutu na téma „Co se mi tento týden povedlo“.', rec: 60 },
+      { text: 'Rozbor nahrávky', rozbor: 'Jedna věc ke změně:' },
+      { text: 'Řekni to znovu s tou jednou změnou.', rec: 60 },
+    ],
+    ukol: 'Zeptej se jednoho člověka na něco a pak se ještě jednou doptej na jeho odpověď.',
+    ticho: 'Tahle lekce se mezi lidi hodí nejvíc. Udělej rovnou dnešní úkol.',
+    kratce: 'Vymysli nahlas dvě otázky k větám „Začal jsem běhat“ a „Jedeme v létě do Itálie“.',
+  },
+];
