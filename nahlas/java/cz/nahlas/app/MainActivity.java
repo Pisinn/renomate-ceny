@@ -3,8 +3,11 @@ package cz.nahlas.app;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
@@ -14,6 +17,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 
@@ -29,6 +33,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle stav) {
         super.onCreate(stav);
         web = new WebView(this);
+        web.setBackgroundColor(getColor(R.color.pozadi));
         web.setKeepScreenOn(true); // zhasnutí displeje by ukončilo nahrávání
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
@@ -90,6 +95,20 @@ public class MainActivity extends Activity {
         if (!cas.isEmpty() && Build.VERSION.SDK_INT >= 33) {
             runOnUiThread(() -> requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, OZNAMENI));
         }
+    }
+
+    /** Volá app.js. Zkopíruje zadání a otevře Gemini, bez aplikace jeho web. */
+    @JavascriptInterface
+    public void gemini(String zadani) {
+        runOnUiThread(() -> {
+            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Zadání pro Gemini", zadani));
+            Intent aplikace = getPackageManager().getLaunchIntentForPackage("com.google.android.apps.bard");
+            try {
+                startActivity(aplikace != null ? aplikace : new Intent(Intent.ACTION_VIEW, Uri.parse("https://gemini.google.com/app")));
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(this, "Gemini se nepodařilo otevřít. Zadání je zkopírované.", Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     @Override

@@ -7,6 +7,11 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
+    <!-- Aby šlo zjistit, jestli je v telefonu aplikace Gemini. -->
+    <queries>
+        <package android:name="com.google.android.apps.bard" />
+    </queries>
+
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ikona"

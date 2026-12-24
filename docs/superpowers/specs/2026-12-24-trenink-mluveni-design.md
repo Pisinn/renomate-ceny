@@ -41,6 +41,16 @@ Pro dospělého, který ví, co chce říct, ale při mluvení se zasekává a p
   Dnes   Čeká mě rozhovor   Pokrok   Pomoc
 ```
 
+## Verze 1.2: nový vzhled (schváleno 24. 12. 2026)
+
+První podoba působila jako formulář. Inspirace strukturou RiseGuide, vlastní vzhled, postavy i texty. Nahrazuje náčrt výše.
+
+- **Cesta** místo seznamu: hotové lekce, dnešní a zamčené další. Ukazuje tempo; jeden den volna ho nezruší.
+- **Jeden krok na obrazovku.** Rozdělaná lekce pokračuje tam, kde skončila.
+- **Situace s postavou** v každé lekci: tři odpovědi a okamžitá reakce.
+- **Rozhovor v Gemini:** aplikace zkopíruje zadání a otevře Gemini, kde uživatel mluví zdarma. Totéž jde pro vlastní rozhovor. Vlastní AI v aplikaci není: stála by peníze a podmínky bezplatného Gemini API ji pro uživatele v EU nedovolují.
+- Aplikace dál nemá povolení k internetu. Neví, co v Gemini zaznělo.
+
 ## Plán lekcí
 
 | Týden | Lekce (6 × 10 min) | Mezi lidmi |
