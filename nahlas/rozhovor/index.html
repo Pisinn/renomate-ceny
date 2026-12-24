@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Nahlas: rozhovor</title>
+<meta name="claude:search" content="Trénink mluvení v češtině. Claude vymyslí situaci, zahraje postavu a mluví s tebou hlasem. Na konci řekne, co se povedlo a jak říct jednu větu líp. Tmavá mobilní stránka s kreslenými postavami, velkým mikrofonem a bublinami rozhovoru. Známé také jako simulátor rozhovoru nebo roleplay.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root { --bg:#0e1226; --card:#1a2042; --ink:#f3f1ff; --mute:#a5abd0; --line:#2f3868; --main:#ff7a52; --onmain:#2a0d02; --stin:#b34524; --good:#6fd6a8; --goodbg:#17382f; --sun:#ffd166; --sky:#7cc4ff; color-scheme:dark; }
+* { box-sizing:border-box; margin:0; min-width:0; }
+[hidden] { display:none !important; }
+body { background:var(--bg); color:var(--ink); font:17px/1.5 system-ui, sans-serif; overflow-wrap:break-word; }
+main { max-width:600px; margin:0 auto; padding:22px 18px 40px; display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+h1 { font-size:32px; line-height:1.1; letter-spacing:-.02em; }
+h2 { font-size:19px; line-height:1.3; }
+.mute { color:var(--mute); font-size:15px; }
+.stitek { color:var(--sun); font-weight:700; font-size:15px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:16px; display:grid; gap:9px; }
+.dobre { background:var(--goodbg); border-color:var(--good); }
+button, input, textarea { font:inherit; color:inherit; }
+button { min-height:50px; padding:10px 16px; border-radius:16px; border:1px solid var(--line); background:var(--card); font-weight:650; cursor:pointer; }
+button.main { background:var(--main); color:var(--onmain); border:0; min-height:58px; font-size:18px; font-weight:750; box-shadow:0 5px 0 var(--stin); }
+button:disabled { opacity:.5; cursor:default; }
+:focus-visible { outline:3px solid var(--sky); outline-offset:3px; }
+textarea { width:100%; min-height:56px; padding:13px; background:var(--card); border:1px solid var(--line); border-radius:16px; resize:vertical; }
+label { font-weight:650; display:grid; gap:7px; }
+label textarea { font-weight:400; }
+.skupina { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; justify-items:center; }
+.postava { margin:0 auto; }
+.postava svg { display:block; width:100%; }
+.dva { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.osoba { display:grid; grid-template-columns:64px minmax(0,1fr) auto; gap:13px; align-items:center; }
+.osoba button { min-height:44px; padding:6px 13px; }
+.chat { display:grid; gap:11px; }
+.b { border-radius:20px; padding:12px 15px; max-width:86%; font-size:18px; white-space:pre-line; }
+.oni { background:#232b55; border-bottom-left-radius:5px; justify-self:start; }
+.ja { background:var(--main); color:var(--onmain); border-bottom-right-radius:5px; justify-self:end; }
+.ceka { color:var(--mute); font-style:italic; }
+.dole { position:sticky; bottom:0; background:var(--bg); padding:14px 0 16px; border-top:1px solid var(--line); display:grid; gap:12px; justify-items:stretch; }
+.mik { width:92px; height:92px; min-height:0; border-radius:50%; padding:0; justify-self:center; background:var(--main); border:0; display:grid; place-items:center; }
+.mik.on { box-shadow:0 0 0 12px #ff7a5240; animation:dech 1.6s ease-in-out infinite; }
+@keyframes dech { 50% { box-shadow:0 0 0 18px #ff7a5220; } }
+.stred { text-align:center; }
+.bar { height:10px; border-radius:9px; background:var(--line); }
+.bar i { display:block; height:100%; border-radius:9px; background:var(--good); }
+.chyba { border-color:var(--sun); }
+@media (prefers-reduced-motion:reduce) { .mik.on { animation:none; } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="situace.js"></script>
+<script src="postavy.js"></script>
+<script>
+{
+'use strict';
+const app = document.getElementById('app');
+const h = (znacka, vlastnosti, ...deti) => {
+  const e = Object.assign(document.createElement(znacka), vlastnosti);
+  e.append(...deti.flat(2).filter(x => x != null && x !== false && x !== ''));
+  return e;
+};
+const HLAS = { jana: 'airy', petr: 'rounded', eva: 'glassy', tomas: 'buttery', marie: 'glassy', ema: 'airy' };
+const pouzij = jmeno => window.claude ? window.claude.use(jmeno).catch(() => null) : Promise.resolve(null);
+
+// Stav se vrací po vydání nové verze stránky
+let s = { obrazovka: 'start', sit: null, zpravy: [], hodnoceni: null, text: '', vlastni: '' };
+let historie = [];   // poslední výsledky, nejnovější první
+let ukladat = null;  // (výsledek) => uloží do soukromé databáze
+let sluch = null, hlas = null;
+let nahlas = true, posloucha = false, zaneprazdnen = false, chyba = null, rada = '';
+
+// ---------- Claude ----------
+const CHYBY = {
+  not_granted: 'Bez povolení nemůže Claude odpovídat. Obnov stránku a povol mu to.',
+  rate_limited: 'Teď je vyčerpaný limit tvého předplatného Claude. Zkus to později.',
+};
+const popisChyby = e => CHYBY[e && e.code] || 'Claude teď neodpověděl. Zkontroluj připojení a zkus to znovu.';
+async function claudeUmi() {
+  const sample = await pouzij('sample');
+  if (!sample) throw { code: 'nedostupne' };
+  return sample;
+}
+CHYBY.nedostupne = 'Claude tu není k dispozici. Otevři stránku v Chromu a přihlas se na claude.ai.';
+
+const PODOBY = 'jana = mladší žena, petr = starší muž s brýlemi, eva = žena v obchodě či na úřadě, tomas = mladý muž, marie = starší paní, ema = dítě';
+function dotazNaSituaci(prani) {
+  const minule = historie.slice(0, 5);
+  return `Připrav situaci pro trénink mluvení v češtině. Trénuje dospělý muž, který se při mluvení zasekává a působí nejistě. Ty pak budeš hrát druhou osobu.
+
+Přání: ${prani}
+${minule.length ? `Tyhle situace už byly, vymysli jinou: ${minule.map(x => x.nazev).join('; ')}.
+Naposledy se měl zlepšit v tomhle, ať má příležitost to zkusit: ${minule[0].priste}` : 'Je to první rozhovor, začni zlehka.'}
+
+Situace má být všední, konkrétní a uvěřitelná, z běžného života v Česku. Druhá osoba je slušná, může být zaneprázdněná nebo nesouhlasit, ale neponižuje.
+Vrať jen JSON:
+{"nazev":"2 až 4 slova","kde":"jedna věta ve druhé osobě: kde jsi a co se děje","postava":"jeden klíč z: ${PODOBY}","jmeno":"křestní jméno","kdo":"kdo to je, 1 až 3 slova","povaha":"jedna věta, jak se chová a co chce","ukol":"co má trénující v rozhovoru udělat, začni slovesem v rozkazovacím způsobu, nejvýš 10 slov","zacni":"první věta postavy, přirozená hovorová čeština"}`;
+}
+
+function zpravyProRoli() {
+  const x = s.sit;
+  const pokyn = `Hraješ postavu v tréninku mluvení. Jsi ${x.jmeno}, ${x.kdo}. ${x.povaha}
+Situace z pohledu trénujícího: ${x.kde}
+Jeho úkol (neprozrazuj ho): ${x.ukol}
+Pravidla: Mluv přirozenou hovorovou češtinou, nejvýš dvě krátké věty. Jen to, co postava řekne nahlas, bez popisů, hvězdiček a uvozovek. Reaguj na to, co opravdu řekl. Neraď mu, nehodnoť ho a z role nevystupuj. Nech mu prostor, neptej se pokaždé. Text vzniká přepisem řeči, drobné chyby přepisu přejdi.
+Teď začni.`;
+  return [{ role: 'user', content: pokyn }, ...s.zpravy.map(z => ({ role: z.ja ? 'user' : 'assistant', content: z.t }))];
+}
+
+const prepis = () => s.zpravy.map(z => `${z.ja ? 'JÁ' : s.sit.jmeno.toUpperCase()}: ${z.t}`).join('\n');
+
+// ---------- hlas ----------
+function mluv(text) {
+  if (!nahlas) return;
+  if (hlas) hlas.speak(text, { voice: HLAS[s.sit.postava], language: 'cs' }).catch(() => {});
+  else if (window.speechSynthesis) {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'cs-CZ';
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }
+}
+function ticho() {
+  if (hlas) hlas.stop();
+  if (window.speechSynthesis) speechSynthesis.cancel();
+}
+
+// ---------- akce ----------
+async function pracuj(akce) {
+  if (zaneprazdnen) return;
+  zaneprazdnen = true; chyba = null; kresli();
+  try { await akce(); } catch (e) { chyba = popisChyby(e); }
+  zaneprazdnen = false; kresli();
+}
+
+const nova = prani => pracuj(async () => {
+  const sample = await claudeUmi();
+  const x = await sample.json(dotazNaSituaci(prani), { cache: false });
+  for (const k of ['nazev', 'kde', 'jmeno', 'kdo', 'povaha', 'ukol', 'zacni']) if (typeof x[k] !== 'string' || !x[k]) throw {};
+  if (!VLASY[x.postava]) x.postava = 'jana';
+  s = { ...s, obrazovka: 'uvod', sit: x, zpravy: [], hodnoceni: null, text: '' };
+});
+
+function zacni() {
+  s.zpravy = [{ t: s.sit.zacni }];
+  s.hodnoceni = null; s.text = ''; rada = '';
+  s.obrazovka = 'rozhovor';
+  kresli();
+  mluv(s.sit.zacni);
+}
+
+const odpovez = () => pracuj(async () => {
+  const sample = await claudeUmi();
+  const { text } = await sample(zpravyProRoli(), { cache: false });
+  if (!text.trim()) throw {};
+  s.zpravy.push({ t: text.trim() });
+  mluv(text.trim());
+});
+
+function posli() {
+  const t = s.text.trim();
+  if (!t || zaneprazdnen) return;
+  s.zpravy.push({ ja: true, t });
+  s.text = ''; rada = '';
+  odpovez();
+}
+
+const poradit = () => pracuj(async () => {
+  const sample = await claudeUmi();
+  const { text } = await sample(`Trénující se v rozhovoru zasekl a neví, co říct. Navrhni jednu krátkou přirozenou větu v češtině, kterou může říct teď. Pomoz mu s úkolem: ${s.sit.ukol}. Vrať jen tu větu, bez uvozovek.\n\nSituace: ${s.sit.kde}\n${prepis()}`, { cache: false });
+  rada = text.trim();
+});
+
+const zhodnot = () => {
+  ticho();
+  return pracuj(async () => {
+    const sample = await claudeUmi();
+    const x = await sample.json(`Jsi laskavý a konkrétní trenér mluvení. Zhodnoť v češtině, co v rozhovoru říkal trénující (řádky JÁ). Tykej mu. Je nejistý, takže buď povzbudivý, ale pravdivý: nechval, co se nestalo. Text je přepis řeči, proto nehodnoť pravopis, výplňová slova, tempo ani tón hlasu.
+
+Situace: ${s.sit.kde}
+Úkol: ${s.sit.ukol}
+${prepis()}
+
+Vrať jen JSON:
+{"splneno":true nebo false podle úkolu,"povedlo":"1 až 2 věty, co konkrétně fungovalo a proč, s krátkou citací","rekl":"jedna jeho věta, kterou jde říct líp, opsaná doslova z řádku JÁ","lepe":"táž myšlenka řečená jasněji a jistěji, přirozeně hovorově","priste":"jedna věc, na kterou se zaměřit příště, nejvýš 12 slov","navazoval":1 až 5,"jasne":1 až 5,"jiste":1 až 5}`, { cache: false });
+    if (!x.povedlo || !x.lepe || !x.priste) throw {};
+    s.hodnoceni = x;
+    s.obrazovka = 'vysledek';
+    const zaznam = { nazev: s.sit.nazev, priste: String(x.priste), splneno: x.splneno === true, ts: Date.now() };
+    historie.unshift(zaznam);
+    if (ukladat) ukladat(zaznam).catch(() => { chyba = 'Výsledek se nepodařilo uložit do historie.'; kresli(); });
+  });
+};
+
+// d.start() musí běžet rovnou z klepnutí, nic před ním nesmí čekat
+let zacatekTextu = '', hotovyText = '';
+function mikrofon() {
+  if (posloucha) {
+    sluch.stop().catch(() => {}).then(() => { posloucha = false; posli(); kresli(); });
+    return;
+  }
+  ticho();
+  chyba = null;
+  zacatekTextu = s.text ? s.text.trim() + ' ' : ''; hotovyText = '';
+  posloucha = true;
+  sluch.start().catch(e => {
+    posloucha = false;
+    chyba = e && e.code === 'not_granted' ? 'Mikrofon není povolený. Můžeš psát, nebo diktovat mikrofonem na klávesnici telefonu.' : 'Mikrofon se nespustil. Zkus to ještě jednou, nebo piš.';
+    if (e && e.code === 'not_granted') sluch = null;
+    kresli();
+  });
+  kresli();
+}
+function zapisText(prubezny) {
+  s.text = (zacatekTextu + hotovyText + prubezny).trimStart();
+  const t = document.getElementById('odpoved');
+  if (t) t.value = s.text;
+}
+
+// ---------- obrazovky ----------
+const tl = (text, onclick, className = '') => h('button', { textContent: text, onclick, className, disabled: zaneprazdnen });
+const hlaska = () => h('div', { className: 'card chyba', hidden: !chyba }, h('p', {}, chyba || ''));
+const portret = (kdo, w) => postava(kdo, w);
+
+function start() {
+  const v = h('textarea', { id: 'vlastni', value: s.vlastni, placeholder: 'Třeba: chci šéfovi říct o volno', oninput: e => { s.vlastni = e.target.value; } });
+  const i = cisloLekce();
+  return [
+    h('div', { className: 'skupina' }, Object.keys(VLASY).map(k => portret(k, 92))),
+    h('h1', {}, i >= 0 ? `Lekce: ${NAZVY(i)}` : 'S kým si dnes promluvíš?'),
+    h('p', {}, 'Claude vymyslí situaci a zahraje druhého člověka. Ty mluvíš nahlas, on odpovídá. Na konci ti řekne, co se povedlo.'),
+    zaneprazdnen ? h('p', { className: 'stitek', role: 'status' }, 'Vymýšlím situaci…') : null,
+    hlaska(),
+    i >= 0 ? tl('Začít situaci k lekci', () => nova(praniLekce(i)), 'main') : tl('Překvap mě', () => nova('Cokoli, vyber sám. Střídej prostředí.'), 'main'),
+    h('div', { className: 'dva' },
+      tl('Práce', () => nova('Situace z práce: kolega, šéf, zákazník, porada.')),
+      tl('Známí a sousedé', () => nova('Hovor se známým, sousedem nebo někým na oslavě.')),
+      tl('Obchod a úřad', () => nova('Obchod, úřad, lékař, restaurace nebo telefonát s firmou.')),
+      tl('Něco těžšího', () => nova('Nepříjemnější rozhovor: odmítnutí, stížnost, nesouhlas nebo žádost, na kterou druhý zprvu nechce přistoupit.'))),
+    h('div', { className: 'card' }, h('label', {}, 'Čeká tě skutečný rozhovor?', v),
+      h('p', { className: 'mute' }, 'Skutečná jména nepiš, stačí role.'),
+      tl('Zahrát si ho předem', () => { if (s.vlastni.trim()) nova(`Skutečný rozhovor, který ho čeká. Zahraj protějšek realisticky: ${s.vlastni.trim()}`); else { chyba = 'Napiš nejdřív, jaký rozhovor tě čeká.'; kresli(); } })),
+    historie.length > 0 && h('div', { className: 'card' }, h('h2', {}, 'Naposledy'),
+      h('p', {}, h('span', { className: 'mute' }, 'Zaměř se na: '), historie[0].priste),
+      historie.slice(0, 5).map(x => h('p', { className: 'mute' }, `${x.splneno ? '✓' : '·'} ${x.nazev}, ${new Date(x.ts).toLocaleDateString('cs-CZ')}`))),
+  ];
+}
+
+function uvod() {
+  const x = s.sit;
+  return [
+    portret(x.postava, 170),
+    h('div', {}, h('p', { className: 'stitek' }, x.nazev), h('h1', {}, `${x.jmeno}, ${x.kdo}`)),
+    h('p', { style: 'font-size:20px' }, x.kde),
+    h('div', { className: 'card' }, h('p', { className: 'stitek' }, 'Tvůj úkol'), h('p', {}, x.ukol)),
+    hlaska(),
+    tl('Začít mluvit', zacni, 'main'),
+    tl('Jinou situaci', () => { s.obrazovka = 'start'; kresli(); }),
+  ];
+}
+
+function rozhovor() {
+  const x = s.sit, posledni = s.zpravy[s.zpravy.length - 1];
+  const zvuk = h('button', { textContent: nahlas ? 'Ztlumit' : 'Zapnout hlas', onclick: () => { nahlas = !nahlas; if (!nahlas) ticho(); kresli(); } });
+  const mik = sluch && h('button', { className: `mik${posloucha ? ' on' : ''}`, onclick: mikrofon, disabled: zaneprazdnen });
+  if (mik) {
+    mik.setAttribute('aria-label', posloucha ? 'Domluvil jsem, odeslat' : 'Mluvit');
+    mik.innerHTML = posloucha ? '<svg width="34" height="34" aria-hidden="true"><rect width="34" height="34" rx="7" fill="#2a0d02"/></svg>'
+      : '<svg width="40" height="48" aria-hidden="true"><rect x="12" width="16" height="28" rx="8" fill="#2a0d02"/><path d="M5 20a15 15 0 0 0 30 0M20 36v10" fill="none" stroke="#2a0d02" stroke-width="4" stroke-linecap="round"/></svg>';
+  }
+  return [
+    h('div', { className: 'osoba' }, portret(x.postava, 64), h('div', {}, h('h2', {}, `${x.jmeno}, ${x.kdo}`), h('p', { className: 'mute' }, x.ukol)), zvuk),
+    h('div', { className: 'chat', id: 'chat' }, s.zpravy.map(z => h('p', { className: `b ${z.ja ? 'ja' : 'oni'}` }, z.t)),
+      zaneprazdnen && posledni.ja && h('p', { className: 'b oni ceka' }, `${x.jmeno} přemýšlí…`)),
+    hlaska(),
+    chyba && posledni.ja && tl('Zkusit znovu', odpovez),
+    zaneprazdnen && !posledni.ja && h('p', { className: 'stitek', role: 'status' }, 'Chvilku přemýšlím…'),
+    rada && h('div', { className: 'card' }, h('p', { className: 'stitek' }, 'Zkus třeba'), h('p', {}, `„${rada}“`)),
+    h('div', { className: 'dole' },
+      mik,
+      h('p', { className: 'mute stred', role: 'status' }, posloucha ? 'Poslouchám. Mlč, jak dlouho potřebuješ. Až domluvíš, klepni.' : sluch ? 'Klepni a mluv.' : 'Piš, nebo použij mikrofon na klávesnici telefonu.'),
+      h('textarea', { id: 'odpoved', value: s.text, ariaLabel: 'Tvoje odpověď', placeholder: 'Tvoje odpověď', readOnly: posloucha, oninput: e => { s.text = e.target.value; } }),
+      !posloucha && h('div', { className: 'dva' }, tl('Odeslat', posli), tl('Zasekl jsem se', poradit)),
+      !posloucha && s.zpravy.some(z => z.ja) && tl('Ukončit a zhodnotit', zhodnot)),
+  ];
+}
+
+function vysledek() {
+  const x = s.hodnoceni;
+  const rekl = s.zpravy.some(z => z.ja && z.t.includes(String(x.rekl || '').trim())) && String(x.rekl || '').trim(); // jen skutečná citace
+  const pruh = (nazev, n) => {
+    const v = Math.min(5, Math.max(1, Number(n) || 1));
+    const i = h('i'); i.style.width = `${v * 20}%`;
+    return h('div', {}, h('p', {}, `${nazev}: ${v} z 5`), h('div', { className: 'bar' }, i));
+  };
+  return [
+    portret(s.sit.postava, 110),
+    h('div', {}, h('p', { className: 'stitek' }, s.sit.nazev), h('h1', {}, x.splneno === true ? 'Úkol splněn!' : 'Dobrý trénink')),
+    h('div', { className: 'card dobre' }, h('h2', {}, 'Povedlo se'), h('p', {}, x.povedlo)),
+    h('div', { className: 'card' }, h('h2', {}, 'Tohle jde říct líp'), rekl && h('p', { className: 'mute' }, `Řekl jsi: „${rekl}“`), h('p', { style: 'font-size:19px;font-weight:650' }, `„${x.lepe}“`), h('p', { className: 'mute' }, 'Řekni to teď třikrát nahlas.')),
+    h('div', { className: 'card' }, h('h2', {}, 'Příště se zaměř na'), h('p', {}, x.priste)),
+    h('div', { className: 'card' }, pruh('Navazoval jsi na druhého', x.navazoval), pruh('Jasné věty', x.jasne), pruh('Jistá slova', x.jiste), h('p', { className: 'mute' }, 'Orientační odhad z přepisu. Tón hlasu Claude neslyší.')),
+    hlaska(),
+    tl('Zkusit znovu totéž', zacni, 'main'),
+    tl('Nová situace', () => { s.obrazovka = 'start'; kresli(); }),
+  ];
+}
+
+// ---------- odkaz z aplikace: #lekce-6 ----------
+const cisloLekce = () => { const m = /^#lekce-(\d+)$/.exec(location.hash); return m && SITUACE[m[1] - 1] ? m[1] - 1 : -1; };
+const NAZVY = i => SITUACE[i].cvik;
+const praniLekce = i => { const x = SITUACE[i], p = POSTAVY[x.kdo]; return `Trénuje: ${x.cvik}. Postava: ${p.jmeno}, ${p.kdo}, klíč ${x.kdo}. Situace podobná téhle, ale jiná: ${x.kde}`; };
+addEventListener('hashchange', () => { if (s.obrazovka === 'start') kresli(); });
+
+let minula = '';
+function kresli() {
+  const sFokusem = document.activeElement && document.activeElement.id;
+  app.textContent = '';
+  app.append(...{ start, uvod, rozhovor, vysledek }[s.obrazovka]().flat().filter(Boolean));
+  if (sFokusem) { const e = document.getElementById(sFokusem); if (e) e.focus({ preventScroll: true }); }
+  if (s.obrazovka === 'rozhovor') scrollTo(0, document.body.scrollHeight);
+  else if (minula !== s.obrazovka) scrollTo(0, 0);
+  minula = s.obrazovka;
+}
+
+function spust(data) {
+  if (data && data.obrazovka) s = data;
+  kresli();
+  pouzij('tts').then(t => { hlas = t; });
+  pouzij('dictation').then(d => {
+    if (!d) return;
+    sluch = d;
+    d.onPartial(({ text }) => { if (posloucha) zapisText(text); });
+    d.onFinal(({ text }) => { hotovyText += text.trim() + ' '; zapisText(''); });
+    // Poslech ukončil prohlížeč: text zůstane v políčku a jde odeslat
+    d.onState(({ state, reason }) => { if (state === 'idle' && posloucha && reason !== 'stopped') { posloucha = false; kresli(); } });
+    if (s.obrazovka === 'rozhovor') kresli();
+  });
+  Promise.all([pouzij('db'), pouzij('user')]).then(async ([db, user]) => {
+    const id = db && user && await user.id();
+    if (!id) return;
+    const moje = db.collection('data/users/' + id);
+    ukladat = x => moje.doc(String(x.ts)).set(x);
+    const v = await moje.orderBy('ts', 'desc').limit(10).get();
+    const ulozene = v.docs.map(d => d.data());
+    historie = [...historie.filter(x => !ulozene.some(y => y.ts === x.ts)), ...ulozene];
+    if (s.obrazovka === 'start' && document.activeElement.id !== 'vlastni') kresli();
+  }).catch(() => {});
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => s);
+if (hot && hot.ready) hot.ready(spust); else spust(hot && hot.data);
+}
+</script>
+</body>
+</html>

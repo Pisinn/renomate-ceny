@@ -48,8 +48,11 @@ První podoba působila jako formulář. Inspirace strukturou RiseGuide, vlastn�
 - **Cesta** místo seznamu: hotové lekce, dnešní a zamčené další. Ukazuje tempo; jeden den volna ho nezruší.
 - **Jeden krok na obrazovku.** Rozdělaná lekce pokračuje tam, kde skončila.
 - **Situace s postavou** v každé lekci: tři odpovědi a okamžitá reakce.
-- **Rozhovor v Gemini:** aplikace zkopíruje zadání a otevře Gemini, kde uživatel mluví zdarma. Totéž jde pro vlastní rozhovor. Vlastní AI v aplikaci není: stála by peníze a podmínky bezplatného Gemini API ji pro uživatele v EU nedovolují.
-- Aplikace dál nemá povolení k internetu. Neví, co v Gemini zaznělo.
+- **Rozhovor s Claudem (1.3):** soukromá stránka na claude.ai (`nahlas/rozhovor`), kterou aplikace otevře v okně nad sebou. Claude vymyslí situaci, hraje postavu, odpovídá hlasem a nakonec zhodnotí. Běží přes předplatné uživatele, bez klíče a kopírování.
+  - Proč ne přímo v aplikaci: Anthropic nedovoluje cizím aplikacím přihlášení ani limity předplatného. Šlo by to jen přes API klíč placený zvlášť.
+  - Proč ne Gemini: zdarma jen s kopírováním zadání, bezplatné API je pro uživatele v EU omezené podmínkami.
+  - Poslech nikdy nekončí sám kvůli tichu, odesílá se klepnutím.
+- Aplikace dál nemá povolení k internetu. Průběh rozhovoru nezná; na co se zaměřit příště, si pamatuje stránka.
 
 ## Plán lekcí
 

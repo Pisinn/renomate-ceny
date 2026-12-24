@@ -28,7 +28,7 @@ const snimky = process.argv[2];
   const dal = (q = p) => q.locator('.dole button').first().click();
   const krok = async (q, hash) => { await q.goto(url + '#' + hash); await q.locator('.pruh').waitFor(); };
   const spravne = (q = p) => q.evaluate(() => { const s = SITUACE[+location.hash.split('/')[1]]; document.querySelectorAll('.moznost')[s.moznosti.findIndex(m => m[2])].click(); });
-  await c.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await p.addInitScript(() => { window.Android = { rozhovor: u => { window.otevreno = u; }, pripominka() {} }; });
 
   await p.goto(url);
   await p.getByText('den 1 ze 6').waitFor(); await foto('1-cesta');
@@ -50,11 +50,9 @@ const snimky = process.argv[2];
   await klik('Zavřít lekci'); await klik('Pokračovat v lekci');
   await p.getByText('Mluv 2 minuty').waitFor();
   await dal(); await dal(); await dal();
-  await p.getByRole('button', { name: 'Mluvit v Gemini' }).click();
-  await p.getByText('Zadání je zkopírované').waitFor();
-  const zadani = await p.evaluate(() => navigator.clipboard.readText());
-  assert(/Petr, můj šéf/.test(zadani) && /Začni větou/.test(zadani) && !/undefined|null/.test(zadani));
-  await foto('5-gemini');
+  await klik('Mluvit s Claudem');
+  assert(/^https:\/\/claude\.ai\/artifact\/\w+#lekce-1$/.test(await p.evaluate(() => otevreno)));
+  await foto('5-claude');
   await dal(); await klik(/^2$/); await dal();
   await p.getByText('Lekce hotová!').waitFor();
   assert(await p.getByText('Hotovo 1 z 24. 1 den v tempu.').isVisible()); await p.waitForTimeout(300); await foto('6-hotovo');
@@ -87,14 +85,12 @@ const snimky = process.argv[2];
   await p.waitForFunction(() => zvuk.currentTime > 0.1);
   await foto('8-rozbor');
 
-  // Rozhovor: povinné pole, HTML se nevykoná, zadání obsahuje vyplněné
+  // Rozhovor: povinné pole, HTML se nevykoná
   await p.goto(url + '#rozhovor');
   await klik('Jsem připravený'); await p.getByText('Napiš nahoře aspoň, co chceš.').waitFor();
   await p.getByLabel('Co chci?').fill('<b id=zlo>x</b>');
   await p.getByLabel('S kým?').fill('šéf');
-  await klik('Zahrát si to v Gemini'); await p.getByText('Zadání je zkopírované').waitFor();
-  const muj = await p.evaluate(() => navigator.clipboard.readText());
-  assert(/rozhovor: šéf/.test(muj) && /chci <b id=zlo>x/.test(muj) && !/undefined/.test(muj));
+  await klik('Mluvit s Claudem'); assert(!/#/.test(await p.evaluate(() => otevreno)));
   await foto('9-rozhovor');
   await klik('Jsem připravený');
   await p.getByText('<b id=zlo>').waitFor();

@@ -3,7 +3,7 @@
 # a podpisový klíč: nahlas.jks + klic.properties s řádkem heslo=... (nejsou v repozitáři).
 set -euo pipefail
 cd "$(dirname "$0")"
-VERZE=3   # před každým vydáním zvýšit
+VERZE=4   # před každým vydáním zvýšit
 BT=$ANDROID_HOME/build-tools/34.0.0
 JAR=$ANDROID_HOME/platforms/android-34/android.jar
 HESLO=$(sed -n 's/^heslo=//p' klic.properties); export HESLO

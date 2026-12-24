@@ -3,8 +3,6 @@ package cz.nahlas.app;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -97,16 +95,24 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Volá app.js. Zkopíruje zadání a otevře Gemini, bez aplikace jeho web. */
+    /** Volá app.js. Otevře stránku v okně prohlížeče nad aplikací (Custom Tab), kde platí přihlášení z Chromu. */
     @JavascriptInterface
-    public void gemini(String zadani) {
+    public void rozhovor(String adresa) {
+        Bundle okno = new Bundle();
+        okno.putBinder("android.support.customtabs.extra.SESSION", null); // tenhle klíč dělá z odkazu Custom Tab
+        Intent odkaz = new Intent(Intent.ACTION_VIEW, Uri.parse(adresa))
+            .putExtras(okno)
+            .putExtra("android.support.customtabs.extra.TOOLBAR_COLOR", getColor(R.color.pozadi));
         runOnUiThread(() -> {
-            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Zadání pro Gemini", zadani));
-            Intent aplikace = getPackageManager().getLaunchIntentForPackage("com.google.android.apps.bard");
             try {
-                startActivity(aplikace != null ? aplikace : new Intent(Intent.ACTION_VIEW, Uri.parse("https://gemini.google.com/app")));
-            } catch (ActivityNotFoundException e) {
-                Toast.makeText(this, "Gemini se nepodařilo otevřít. Zadání je zkopírované.", Toast.LENGTH_LONG).show();
+                // Přímo Chrome: aplikace Claude by si odkaz vzala k sobě a mikrofon stránky tam nefunguje.
+                startActivity(new Intent(odkaz).setPackage("com.android.chrome"));
+            } catch (ActivityNotFoundException bezChromu) {
+                try {
+                    startActivity(odkaz);
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(this, "V telefonu není prohlížeč. Nainstaluj Chrome.", Toast.LENGTH_LONG).show();
+                }
             }
         });
     }

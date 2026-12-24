@@ -12,8 +12,6 @@ body { background:var(--bg); color:var(--ink); font:17px/1.5 system-ui, sans-ser
 h1 { font-size:30px; line-height:1.15; letter-spacing:-.02em; margin:2px 0 14px; }
 h2 { font-size:19px; line-height:1.3; }
 h1.otazka { font-size:24px; line-height:1.28; letter-spacing:-.01em; }
-ol { padding-left:22px; }
-li + li { margin-top:4px; }
 .mute { color:var(--mute); font-size:15px; }
 .stitek { color:var(--sun); font-weight:700; font-size:15px; }
 .velke { font-size:21px; line-height:1.5; }
@@ -38,7 +36,6 @@ div.otazka label { font-size:24px; line-height:1.28; }
 div.otazka textarea { min-height:150px; margin-top:14px; background:var(--card); }
 summary { font-weight:650; min-height:28px; }
 details p { margin-top:9px; }
-.zadani { white-space:pre-line; color:var(--mute); font-size:15px; }
 .stupnice { display:block; margin-bottom:7px; }
 .volby { display:grid; grid-template-columns:repeat(5,1fr); gap:7px; }
 .volby button { padding:0; background:var(--bg); }
@@ -84,7 +81,6 @@ details p { margin-top:9px; }
 .postava { margin:0 auto; }
 .postava svg { display:block; width:100%; }
 .osoba { display:grid; grid-template-columns:76px minmax(0,1fr); gap:14px; align-items:center; }
-.bublina { background:#232b55; border-radius:20px 20px 20px 5px; padding:13px 16px; justify-self:start; font-size:18px; }
 .moznost { text-align:left; font-weight:450; padding:14px 16px; }
 .moznost.dobre, .reakce.dobre { background:var(--goodbg); border-color:var(--good); }
 .moznost.jinak { border-color:var(--sun); }
@@ -107,6 +103,7 @@ a { color:var(--sky); }
 </nav>
 <script src="lekce.js"></script>
 <script src="situace.js"></script>
+<script src="postavy.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
