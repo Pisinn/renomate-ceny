@@ -94,6 +94,7 @@ function prehrat(popis, najdi) {
 const posledni = l => async () => (await nahravky()).filter(x => x.l === l).pop();
 
 let nahrava = null; // běžící MediaRecorder
+let ukladani = Promise.resolve(); // Pokrok čeká, až se poslední nahrávka uloží
 const stopNahravani = () => { if (nahrava && nahrava.state === 'recording') nahrava.stop(); };
 
 function rekorder(l, nazev, limit, poUlozeni) {
@@ -123,6 +124,8 @@ function rekorder(l, nazev, limit, poUlozeni) {
       if (delka() >= limit) stopNahravani();
     }, 250);
     r.ondataavailable = e => casti.push(e.data);
+    let ulozeno;
+    ukladani = new Promise(ok => { ulozeno = ok; });
     r.onstop = async () => {
       clearInterval(tik);
       nahrava = null;
@@ -136,6 +139,8 @@ function rekorder(l, nazev, limit, poUlozeni) {
         vysledek.append(poUlozeni());
       } catch (e) {
         zprava.textContent = 'Nahrávku se nepodařilo uložit. Možná je v telefonu málo místa.';
+      } finally {
+        ulozeno();
       }
     };
     r.start();
@@ -253,6 +258,7 @@ function rozhovor() {
 }
 
 async function pokrok() {
+  await ukladani;
   const vse = await nahravky(), zLekci = vse.filter(n => n.l !== 'rozhovor');
   const tyden = Date.now() - 7 * 864e5;
   const nahlas = stav.hotovo.filter(x => x.ts > tyden && x.rezim !== 'ticho').length;

@@ -45,7 +45,8 @@ const snimky = process.argv[2];
   await klik('Nahlas, 10 minut');
   await p.locator('.rec').click(); await p.waitForTimeout(1200);
   await p.evaluate(() => { location.hash = 'pokrok'; });
-  await p.waitForTimeout(500);
+  await p.getByText('1/6').waitFor();
+  assert.equal(await p.getByRole('button', { name: 'Smazat', exact: true }).count(), 2); // i právě ukončená je hned vidět
   assert.equal((await pocet()).length, 2);
   assert.equal(await p.evaluate(() => nahrava), null);
 
