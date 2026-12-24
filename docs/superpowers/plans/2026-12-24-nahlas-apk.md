@@ -24,4 +24,4 @@
 
 - [x] **1. Obrazovky** v `nahlas/assets/`: `lekce.js` (texty), `app.js`, `index.html`; test `nahlas/test.js` v prohlížeči s falešným mikrofonem.
 - [x] **2. Android** v `nahlas/java/cz/nahlas/app/`: `MainActivity`, `Pripominka`; sestavení `nahlas/sestav.sh` přímo nástroji z Android SDK, bez Gradle.
-- [ ] **3. Ověření** v emulátoru: spuštění, nahrání, zavření a znovuotevření.
+- [x] **3. Ověření** v emulátoru: spuštění, nahrání, zavření a znovuotevření.

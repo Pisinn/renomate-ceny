@@ -93,9 +93,15 @@ function prehrat(popis, najdi) {
 }
 const posledni = l => async () => (await nahravky()).filter(x => x.l === l).pop();
 
+// Úpravy pro telefonování jen zatěžují procesor a mění hlas, který si má člověk poslechnout.
+const BEZ_UPRAV = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
 let nahrava = null; // běžící MediaRecorder
 let ukladani = Promise.resolve(); // Pokrok čeká, až se poslední nahrávka uloží
-const stopNahravani = () => { if (nahrava && nahrava.state === 'recording') nahrava.stop(); };
+function stopNahravani() {
+  if (!nahrava || nahrava.state !== 'recording') return;
+  nahrava.konec = Date.now(); // stop() může chvíli trvat, délka se počítá odsud
+  nahrava.stop();
+}
 
 function rekorder(l, nazev, limit, poUlozeni) {
   const zprava = h('p', { className: 'mute' });
@@ -108,7 +114,7 @@ function rekorder(l, nazev, limit, poUlozeni) {
     b.disabled = true;
     let proud;
     try {
-      proud = await navigator.mediaDevices.getUserMedia({ audio: true });
+      proud = await navigator.mediaDevices.getUserMedia({ audio: BEZ_UPRAV });
     } catch (e) {
       zprava.textContent = 'Mikrofon není povolený. Nevadí, řekni to nahlas a pokračuj. Povolíš ho v nastavení telefonu u aplikace Nahlas.';
       return;
@@ -118,7 +124,7 @@ function rekorder(l, nazev, limit, poUlozeni) {
     if (!b.isConnected || document.hidden) return proud.getTracks().forEach(t => t.stop());
 
     const casti = [], start = Date.now(), r = nahrava = new MediaRecorder(proud);
-    const delka = () => Math.min(limit, Math.round((Date.now() - start) / 1000));
+    const delka = () => Math.min(limit, Math.round(((r.konec || Date.now()) - start) / 1000));
     const tik = setInterval(() => {
       b.textContent = `■ Hotovo, zbývá ${cas(limit - delka())}`;
       if (delka() >= limit) stopNahravani();
