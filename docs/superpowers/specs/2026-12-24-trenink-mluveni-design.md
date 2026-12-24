@@ -69,7 +69,7 @@ Pro dospělého, který ví, co chce říct, ale při mluvení se zasekává a p
 
 ## Co v první verzi není
 
-AI, účty, synchronizace, video, body a odznaky, platby, sdílení a záloha. Lekce 2. až 4. týdne přibydou po vyzkoušení prvního týdne.
+AI, účty, synchronizace, video, body a odznaky, platby, sdílení a záloha.
 
 ## Volby autora návrhu, které lze změnit
 

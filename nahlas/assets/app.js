@@ -159,6 +159,7 @@ function rekorder(l, nazev, limit, poUlozeni) {
 
 // ---------- obrazovky ----------
 const REZIMY = { nahlas: 'Nahlas, 10 minut', ticho: 'Jsem mezi lidmi', kratce: 'Špatný den, 2 minuty' };
+const TYDEN = 6; // lekcí v týdnu
 const dalsi = () => LEKCE.findIndex((_, i) => !stav.hotovo.some(x => x.l === i));
 
 function cekajici(z) {
@@ -171,14 +172,17 @@ function cekajici(z) {
   );
 }
 
-function dnes() {
+async function dnes() {
   const i = dalsi(), l = LEKCE[i];
   const cekaji = stav.denik.filter(z => z.po == null);
   const dnesHotovo = stav.hotovo.some(x => jeDnes(x.ts));
+  const chybiPrvni = i > 0 && i < TYDEN && !(await nahravky()).some(x => x.l === 0);
   return [
-    h('p', { className: 'mute' }, l ? `Týden 1, den ${i + 1} ze ${LEKCE.length}` : 'Týden 1 je hotový'),
-    h('h1', {}, l ? l.nazev : 'Máš za sebou celý týden'),
+    h('p', { className: 'mute' }, l ? `Týden ${Math.floor(i / TYDEN) + 1}, den ${i % TYDEN + 1} ze ${TYDEN}` : 'Všechny čtyři týdny jsou hotové'),
+    h('h1', {}, l ? l.nazev : 'Máš za sebou celý program'),
     dnesHotovo && l && h('p', { className: 'card' }, 'Dnešní lekce je hotová. Další klidně nech na zítra.'),
+    chybiPrvni && karta(h('h2', {}, 'Chybí ti první nahrávka'), h('p', {}, 'Na konci 4. týdne ji porovnáš s poslední. Stačí dvě minuty.'),
+      h('button', { onclick: () => { location.hash = 'lekce/0/nahlas'; } }, 'Doplnit nahrávku')),
     cekaji.map(cekajici),
     l ? h('div', { className: 'stack' },
       h('p', { className: 'card tip' }, l.tip),
@@ -199,10 +203,11 @@ function krok(k, cislo, l, i) {
     k.pole ? pole(k.text, stav.poznamky, klic, true) : h('p', {}, k.text),
     k.vety && stav.vety.map((_, j) => pole(`Věta ${j + 1}`, stav.vety, j)),
     k.rec && rekorder(i, l.nazev, k.rec, () =>
-      k.skryt ? h('p', {}, 'Zatím ji neposlouchej. Je to tvůj začátek a vrátíš se k ní na konci 4. týdne.')
+      k.skryt ? h('p', {}, i === 0 ? 'Zatím ji neposlouchej. Je to tvůj začátek a vrátíš se k ní na konci 4. týdne.' : 'Pustíš si ji v dalším kroku.')
         : dalsiJeRozbor ? h('p', {}, 'Pustíš si ji v dalším kroku.')
           : prehrat('▶ Přehrát', posledni(i))),
     k.rozbor && rozbor(k, klic, i),
+    k.porovnani && h('div', { className: 'dva' }, prehrat('▶ První den', async () => (await nahravky()).find(x => x.l === 0)), prehrat('▶ Dnes', posledni(i))),
   ));
 }
 

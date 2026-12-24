@@ -37,7 +37,8 @@ const snimky = process.argv[2];
   await klik(/^2$/);
   await klik('Lekce hotová');
   await p.getByText('den 2 ze 6').waitFor();
-  await p.getByText('Dnešní lekce je hotová').waitFor(); await foto('3-po-lekci');
+  await p.getByText('Dnešní lekce je hotová').waitFor();
+  assert.equal(await p.getByText('Chybí ti první nahrávka').count(), 0); await foto('3-po-lekci');
   await klik(/^5$/); // úkol dopadl
   await p.waitForTimeout(100);
 
@@ -45,7 +46,7 @@ const snimky = process.argv[2];
   await klik('Nahlas, 10 minut');
   await p.locator('.rec').click(); await p.waitForTimeout(1200);
   await p.evaluate(() => { location.hash = 'pokrok'; });
-  await p.getByText('1/6').waitFor();
+  await p.getByText('1/24').waitFor();
   assert.equal(await p.getByRole('button', { name: 'Smazat', exact: true }).count(), 2); // i právě ukončená je hned vidět
   assert.equal((await pocet()).length, 2);
   assert.equal(await p.evaluate(() => nahrava), null);
@@ -78,19 +79,19 @@ const snimky = process.argv[2];
   const p2 = await c.newPage(); p2.on('pageerror', e => chyby.push(String(e))); p2.on('dialog', d => d.accept());
   await p2.goto(url); await p2.getByText('<b id=zlo>').waitFor();
   await p2.goto(url + '#pokrok'); await p2.getByText('V průměru čekáš 2 a dopadne to na 5.').waitFor();
-  assert(await p2.getByText('1/6').isVisible());
+  assert(await p2.getByText('1/24').isVisible());
   if (snimky) await p2.screenshot({ path: `${snimky}/6-pokrok.png`, fullPage: true });
   await p2.getByRole('button', { name: 'Smazat všechny nahrávky' }).click();
   await p2.getByText('Zatím žádné.').waitFor();
 
-  // Tichá a krátká verze, konec týdne; sirka bez vodorovného posunu
-  for (let i = 1; i < 6; i++) {
+  // Tichá a krátká verze, konec programu; šířka bez vodorovného posunu
+  for (let i = 1; i < 24; i++) {
     await p2.goto(url + '#dnes');
-    await p2.getByText(`den ${i + 1} ze 6`).waitFor();
+    await p2.getByText(`Týden ${Math.floor(i / 6) + 1}, den ${i % 6 + 1} ze 6`).waitFor();
     await p2.getByRole('button', { name: i % 2 ? 'Jsem mezi lidmi' : 'Špatný den' }).click();
     await p2.getByRole('button', { name: 'Lekce hotová' }).click();
   }
-  await p2.getByText('Máš za sebou celý týden').waitFor();
+  await p2.getByText('Máš za sebou celý program').waitFor();
   await p2.setViewportSize({ width: 320, height: 640 });
   for (const s of ['dnes', 'lekce/0/nahlas', 'rozhovor', 'pokrok', 'pomoc']) {
     await p2.goto(url + '#' + s); await p2.waitForTimeout(100);
@@ -98,12 +99,29 @@ const snimky = process.argv[2];
   }
   if (snimky) { await p2.setViewportSize(okno.viewport); await p2.emulateMedia({ colorScheme: 'dark' }); await p2.screenshot({ path: `${snimky}/7-pomoc-tmava.png`, fullPage: true }); }
 
+  // Poslední lekce přehraje první den i dnešek
+  const p4 = await (await b.newContext(okno)).newPage(); p4.on('pageerror', e => chyby.push(String(e)));
+  for (const i of [0, 23]) {
+    await p4.goto(`${url}#lekce/${i}/nahlas`); await p4.locator('.rec').click(); await p4.waitForTimeout(1200); await p4.locator('.rec').click();
+    await p4.getByText('Uloženo v telefonu.').waitFor(); await p4.evaluate(() => ukladani);
+  }
+  for (const t of ['▶ První den', '▶ Dnes']) {
+    await p4.getByRole('button', { name: t }).click(); await p4.waitForFunction(() => zvuk.currentTime > 0.1);
+  }
+  if (snimky) await p4.screenshot({ path: `${snimky}/8-lekce24.png`, fullPage: true });
+
+  // Každá lekce je úplná a rozbor má před sebou nahrávku
+  const vadne = await p4.evaluate(() => LEKCE.filter(l => !l.nazev || !l.tip || !l.ukol || !l.ticho || !l.kratce
+    || l.kroky.some((k, j) => !k.text || ((k.rozbor || k.porovnani) && !(l.kroky[j - 1] || {}).rec))).map(l => l.nazev));
+  assert.deepEqual(vadne, []);
+
   // Odmítnutý mikrofon lekci nezablokuje
   const p3 = await (await b.newContext(okno)).newPage();
   await p3.addInitScript(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new Error('ne')); });
   await p3.goto(url + '#lekce/0/nahlas');
   await p3.locator('.rec').click(); await p3.getByText('Mikrofon není povolený').waitFor();
   await p3.getByRole('button', { name: 'Lekce hotová' }).click(); await p3.getByText('den 2 ze 6').waitFor();
+  await p3.getByRole('button', { name: 'Doplnit nahrávku' }).click(); await p3.getByText('Co mě baví a proč').waitFor();
 
   assert.deepEqual(chyby, []);
   await b.close(); srv.close();
