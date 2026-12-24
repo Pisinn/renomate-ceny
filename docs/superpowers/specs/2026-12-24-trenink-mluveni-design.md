@@ -1,6 +1,6 @@
 # Návrh: trénink mluvení, první verze
 
-Pracovní název: **Nahlas**. Podklady: [rešerše](../../../reports/Trénink%20mluvení%20pro%20aplikaci.md), [dlouhý program](2026-12-24-program-charisma-24-tydnu.md). Stav: čeká na schválení.
+Pracovní název: **Nahlas**. Podklady: [rešerše](../../../reports/Trénink%20mluvení%20pro%20aplikaci.md), [dlouhý program](2026-12-24-program-charisma-24-tydnu.md). Stav: schváleno 24. 12. 2026 včetně pěti úprav. Texty: [lekce 1. týdne](../../tyden-1-lekce.md).
 
 ## Proč
 
@@ -13,11 +13,15 @@ Pro dospělého, který ví, co chce říct, ale při mluvení se zasekává a p
 ## Co první verze umí
 
 1. **Dnes:** jedna lekce na 10 minut, 6 dní v týdnu. Vynechaný den nic nemaže, pokračuje se další lekcí.
-2. **Lekce:** tip (1 min) → první pokus nahlas (2–3 min) → poslech a jedna věc ke zlepšení (2 min) → druhý pokus (2–3 min) → úkol mezi lidmi (1 min).
-3. **Poslech:** nejdřív odhad, jak to dopadlo, pak přehrání. Uživatel zapíše dvě věci, které se povedly, a jednu ke změně.
+2. **Lekce:** tip (1 min) → první pokus nahlas (2–3 min) → jedna věc, kterou zkusit jinak → další pokus (zhruba 3–5 min) → úkol mezi lidmi (1 min).
+3. **Rozbor nahrávky, jen dvakrát až třikrát týdně:** nejdřív odhad, jak to dopadlo, pak přehrání. Uživatel zapíše dvě věci, které se povedly, a jednu ke změně.
 4. **Deník úkolů:** před rozhovorem odhad, po něm skutečnost.
 5. **Pokrok:** splněné lekce a úkoly, první a poslední nahrávka vedle sebe. Žádné skóre charismatu ani počitadlo chyb.
-6. **Kdy vyhledat odborníka:** stránka s odkazem na logopeda, lékaře a psychologa.
+6. **Čeká mě rozhovor:** co chci, proč, o co žádám, první věta a jeden pokus nahlas. Do dvou minut, kdykoli z hlavní obrazovky.
+7. **Záchranné věty:** tři vlastní věty pro chvíli, kdy se uživatel zasekne. Vybere si je první den, aplikace je průběžně připomíná v lekcích.
+8. **Jsem mezi lidmi:** tichá verze každé lekce. Počítá se jako splněná, aplikace ale ukazuje, zda jsou aspoň tři lekce týdně nahlas (naše číslo, ne výsledek studie).
+9. **Špatný den:** dvouminutová verze každé lekce. Také se počítá.
+10. **Kdy vyhledat odborníka:** stránka s odkazem na logopeda, lékaře a psychologa.
 
 ```
 ┌──────────────────────────────┐
@@ -29,18 +33,19 @@ Pro dospělého, který ví, co chce říct, ale při mluvení se zasekává a p
 │                              │
 │ Úkol: popiš cestu do práce   │
 │        ● Nahrát 1:00         │
+│  Mezi lidmi    Špatný den    │
 │                              │
-│ Mezi lidmi: polož jednu      │
+│ Dnešní úkol: polož jednu     │
 │ navazující otázku            │
 └──────────────────────────────┘
-  Dnes      Pokrok      Pomoc
+  Dnes   Čeká mě rozhovor   Pokrok   Pomoc
 ```
 
 ## Plán lekcí
 
 | Týden | Lekce (6 × 10 min) | Mezi lidmi |
 |---|---|---|
-| 1 Rozmluvit se | výchozí nahrávka · popis dne · pauza místo vaty · popis místa · názor na lehké téma · otázky navazující na odpověď | jedna navazující otázka denně |
+| 1 Rozmluvit se | výchozí nahrávka a záchranné věty · popis dne · pauza místo vaty · popis místa · názor na lehké téma · otázky navazující na odpověď | jedna navazující otázka denně |
 | 2 Mluvit jasně | myšlenka–příklad–návrat · vysvětli dítěti · zkrať na polovinu · názor třemi větami · krátký příběh · opakování | říct příběh jednomu člověku |
 | 3 Znít jistě | hlasitost · důraz · konec věty · prosba bez omlouvání · klidné „ne“ · opakování | krátký hovor nebo prosba |
 | 4 Zaujmout | kontrast · výčet · otázka · přirovnání · příběh · téma z prvního dne znovu | názor před 2–3 lidmi |
@@ -63,7 +68,7 @@ Pro dospělého, který ví, co chce říct, ale při mluvení se zasekává a p
 
 ## Co v první verzi není
 
-AI, účty, synchronizace, video, platby, sdílení a připomínky. Připomínky by potřebovaly server; stačí budík nebo DueWatch.
+AI, účty, synchronizace, video, body a odznaky, platby, sdílení a připomínky. Připomínky by potřebovaly server; stačí budík nebo DueWatch.
 
 ## Volby autora návrhu, které lze změnit
 
@@ -73,6 +78,7 @@ AI, účty, synchronizace, video, platby, sdílení a připomínky. Připomínky
 
 ## Ověření
 
+- Ještě před stavbou: pár dní zkoušet lekce 1. týdne jen s diktafonem a podle toho upravit texty.
 - Automatický test postupu lekcemi, zálohy a obnovy.
 - Nahrání, přehrání a znovuotevření na skutečném Androidu a iPhonu.
 - Po 4 týdnech vlastní používání proti cílům výše. Teprve pak rozhodnout o B a dlouhém programu.
