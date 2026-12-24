@@ -110,19 +110,34 @@ Teď začni.`;
 const prepis = () => s.zpravy.map(z => `${z.ja ? 'JÁ' : s.sit.jmeno.toUpperCase()}: ${z.t}`).join('\n');
 
 // ---------- hlas ----------
+// Přednost má český hlas telefonu. Claude zaskočí, když telefon češtinu nemá nebo se neozve.
+const VYSKA = { jana: 1.05, petr: .8, eva: 1.1, tomas: .92, marie: .95, ema: 1.4 };
+const telefon = window.speechSynthesis;
+if (telefon) telefon.getVoices(); // Chrome načítá seznam až po prvním dotazu
+let cteni = 0;
 function mluv(text) {
   if (!nahlas) return;
-  if (hlas) hlas.speak(text, { voice: HLAS[s.sit.postava], language: 'cs' }).catch(() => {});
-  else if (window.speechSynthesis) {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'cs-CZ';
-    speechSynthesis.cancel();
-    speechSynthesis.speak(u);
-  }
+  ticho();
+  const ja = cteni, postava = s.sit.postava;
+  const claude = () => { if (ja === cteni && hlas) hlas.speak(text, { voice: HLAS[postava], language: 'cs' }).catch(() => {}); };
+  const hlasy = telefon ? telefon.getVoices() : [];
+  const cesky = hlasy.find(v => /^cs/i.test(v.lang));
+  if (!telefon || (hlasy.length && !cesky)) return claude();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'cs-CZ';
+  if (cesky) u.voice = cesky;
+  u.pitch = VYSKA[postava];
+  let resi = false;
+  const zaskoc = () => { if (!resi && ja === cteni) { resi = true; telefon.cancel(); claude(); } };
+  u.onstart = () => { resi = true; };
+  u.onerror = zaskoc;
+  setTimeout(zaskoc, 3000);
+  telefon.speak(u);
 }
 function ticho() {
+  cteni++;
   if (hlas) hlas.stop();
-  if (window.speechSynthesis) speechSynthesis.cancel();
+  if (telefon) telefon.cancel();
 }
 
 // ---------- akce ----------
@@ -301,6 +316,7 @@ function vysledek() {
     h('div', { className: 'card' }, h('h2', {}, 'Příště se zaměř na'), h('p', {}, x.priste)),
     h('div', { className: 'card' }, pruh('Navazoval jsi na druhého', x.navazoval), pruh('Jasné věty', x.jasne), pruh('Jistá slova', x.jiste), h('p', { className: 'mute' }, 'Orientační odhad z přepisu. Tón hlasu Claude neslyší.')),
     hlaska(),
+    h('p', { className: 'mute' }, 'Do historie se ukládá jen název situace a na co se zaměřit. Přepis rozhovoru se zavřením stránky ztratí.'),
     tl('Zkusit znovu totéž', zacni, 'main'),
     tl('Nová situace', () => { s.obrazovka = 'start'; kresli(); }),
   ];

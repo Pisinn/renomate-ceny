@@ -26,6 +26,11 @@ const nahrada = () => {
   const dictation = { start: async () => { p.bezi = true; if (window.zakaz) throw { code: 'not_granted' }; }, stop: async () => { p.final({ text: 'Co ti dalo zabrat?' }); p.state({ state: 'idle', reason: 'stopped' }); }, onPartial: f => { p.partial = f; }, onFinal: f => { p.final = f; }, onState: f => { p.state = f; } };
   const kolekce = cesta => ({ doc: id => ({ set: async x => { db[cesta + '/' + id] = x; localStorage.setItem('db', JSON.stringify(db)); } }), orderBy: () => ({ limit: () => ({ get: async () => ({ docs: Object.values(db).sort((a, b) => b.ts - a.ts).map(x => ({ data: () => x })) }) }) }) });
   const vse = { sample, dictation, tts: { speak: async (t, o) => { receno.push([t, o.language]); }, stop() {} }, db: { collection: kolekce }, user: { id: async () => 'u1' } };
+  // telefon: 'cs' mluví česky, 'en' češtinu nemá, 'nic' se neozve
+  window.rekl = [];
+  const t = window.telefonUmi || 'en';
+  Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => t === 'nic' ? [] : [{ lang: t === 'cs' ? 'cs-CZ' : 'en-US' }], cancel() {}, speak: u => { rekl.push(u.text); if (t === 'cs') setTimeout(() => u.onstart(), 20); } } });
+  window.SpeechSynthesisUtterance = function (text) { this.text = text; };
   window.claude = { use: async n => (window.bez || []).includes(n) ? null : vse[n] };
 };
 
@@ -97,6 +102,14 @@ const nahrada = () => {
   const p5 = await otevri('', () => { window.zakaz = true; });
   await p5.getByRole('button', { name: 'Překvap mě' }).click(); await p5.getByRole('button', { name: 'Začít mluvit' }).click();
   await p5.locator('.mik').click(); await p5.getByText('Mikrofon není povolený').waitFor(); assert.equal(await p5.locator('.mik').count(), 0);
+  // Hlas telefonu má přednost, Claude zaskočí jen když telefon mlčí
+  for (const [umi, telefon, claude] of [['cs', 1, 0], ['nic', 1, 1]]) {
+    const q = await c.newPage(); q.on('pageerror', e => chyby.push(String(e)));
+    await q.addInitScript(u => { window.telefonUmi = u; }, umi); await q.addInitScript(nahrada); await q.goto('https://x.test/');
+    await q.getByRole('button', { name: 'Překvap mě' }).click(); await q.getByRole('button', { name: 'Začít mluvit' }).click();
+    await q.waitForTimeout(3300);
+    assert.deepEqual(await q.evaluate(() => [rekl.length, receno.length]), [telefon, claude], umi);
+  }
   // Bez Clauda se ukáže proč
   const p6 = await otevri('', () => { window.bez = ['sample']; });
   await p6.getByRole('button', { name: 'Překvap mě' }).click(); await p6.getByText('Claude tu není k dispozici').waitFor();
