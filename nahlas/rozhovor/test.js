@@ -24,7 +24,7 @@ const nahrada = () => {
   const p = {};
   window.rec = p;
   const dictation = { start: async () => { p.bezi = true; if (window.zakaz) throw { code: 'not_granted' }; }, stop: async () => { p.final({ text: 'Co ti dalo zabrat?' }); p.state({ state: 'idle', reason: 'stopped' }); }, onPartial: f => { p.partial = f; }, onFinal: f => { p.final = f; }, onState: f => { p.state = f; } };
-  const kolekce = cesta => ({ doc: id => ({ set: async x => { db[cesta + '/' + id] = x; localStorage.setItem('db', JSON.stringify(db)); } }), orderBy: () => ({ limit: () => ({ get: async () => ({ docs: Object.values(db).sort((a, b) => b.ts - a.ts).map(x => ({ data: () => x })) }) }) }) });
+  const kolekce = cesta => ({ doc: id => ({ set: async x => { db[cesta + '/' + id] = x; if (selzi) { const e = selzi; selzi = null; throw { code: e }; } localStorage.setItem('db', JSON.stringify(db)); }, delete: async () => { delete db[cesta + '/' + id]; localStorage.setItem('db', JSON.stringify(db)); } }), orderBy: () => ({ limit: () => ({ get: async () => ({ docs: Object.keys(db).filter(k => k.slice(0, k.lastIndexOf('/')) === cesta).map(k => db[k]).sort((a, b) => b.ts - a.ts).map(x => ({ data: () => x })) }) }) }) });
   const vse = { sample, dictation, tts: { speak: async (t, o) => { receno.push([t, o.language]); }, stop() {} }, db: { collection: kolekce }, user: { id: async () => 'u1' } };
   // telefon: 'cs' mluví česky, 'en' češtinu nemá, 'nic' se neozve
   window.rekl = [];
@@ -79,6 +79,11 @@ const nahrada = () => {
   assert(await p.getByText('Řekl jsi: „Co ti dalo zabrat?“').isVisible());
   assert(await p.getByText('Jasné věty: 5 z 5').isVisible()); assert(await p.getByText('Jistá slova: 1 z 5').isVisible());
   await foto(p, 'c5');
+  // Uložení: výpadek se ohlásí, podruhé projde
+  await p.evaluate(() => { selzi = 'unavailable'; });
+  await klik('Uložit tenhle rozhovor'); await p.getByText('nepodařilo uložit').waitFor();
+  await klik('Uložit tenhle rozhovor'); await p.getByText('Rozhovor je uložený').waitFor();
+  assert.equal(await p.getByRole('button', { name: 'Uložit tenhle rozhovor' }).count(), 0);
   // Vymyšlená citace se neukáže
   await klik('Zkusit znovu totéž'); await p.evaluate(() => { citace = 'Tohle jsem neřekl'; });
   await p.locator('#odpoved').fill('Hm.'); await klik('Odeslat'); await p.getByText('Ale, ta porada.').waitFor();
@@ -90,6 +95,13 @@ const nahrada = () => {
   await p2.getByRole('button', { name: 'Práce', exact: true }).click(); await p2.getByText('Začít mluvit').waitFor();
   assert(/vymysli jinou: Výtah s kolegyní.*\n.*Nech druhého domluvit/.test(await p2.evaluate(() => volani[0])));
 
+  // Uložený rozhovor jde po znovuotevření přečíst a na druhé klepnutí smazat
+  const p7 = await otevri(); await p7.getByRole('button', { name: /^Výtah s kolegyní,/ }).click();
+  await p7.getByText('A jak to dopadlo?').waitFor(); assert.equal(await p7.locator('#zlo').count(), 0); await foto(p7, 'c7');
+  await p7.getByRole('button', { name: 'Smazat', exact: true }).click(); await p7.getByRole('button', { name: /Opravdu smazat/ }).click();
+  await p7.getByText('S kým si dnes promluvíš?').waitFor(); assert.equal(await p7.getByText('Uložené rozhovory').count(), 0);
+  assert(await p7.getByText('Nech druhého domluvit').isVisible()); // historie zůstala
+  await p7.close();
   // Odkaz z lekce
   const p3 = await otevri('#lekce-6'); await p3.getByText('Lekce: doptávat se').waitFor();
   await p3.getByRole('button', { name: 'Začít situaci k lekci' }).click(); await p3.getByText('Začít mluvit').waitFor();

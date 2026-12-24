@@ -67,6 +67,9 @@ const pouzij = jmeno => window.claude ? window.claude.use(jmeno).catch(() => nul
 let s = { obrazovka: 'start', sit: null, zpravy: [], hodnoceni: null, text: '', vlastni: '' };
 let historie = [];   // poslední výsledky, nejnovější první
 let ukladat = null;  // (výsledek) => uloží do soukromé databáze
+let rozhovory = null; // soukromá sbírka uložených přepisů, null = úložiště není
+let ulozene = [];    // uložené rozhovory, nejnovější první
+let mazat = false;   // první klepnutí na Smazat se jen zeptá
 let sluch = null, hlas = null;
 let nahlas = true, posloucha = false, zaneprazdnen = false, chyba = null, rada = '';
 
@@ -200,12 +203,32 @@ Vrať jen JSON:
 {"splneno":true nebo false podle úkolu,"povedlo":"1 až 2 věty, co konkrétně fungovalo a proč, s krátkou citací","rekl":"jedna jeho věta, kterou jde říct líp, opsaná doslova z řádku JÁ","lepe":"táž myšlenka řečená jasněji a jistěji, přirozeně hovorově","priste":"jedna věc, na kterou se zaměřit příště, nejvýš 12 slov","navazoval":1 až 5,"jasne":1 až 5,"jiste":1 až 5}`, { cache: false });
     if (!x.povedlo || !x.lepe || !x.priste) throw {};
     s.hodnoceni = x;
+    s.ulozeno = false;
     s.obrazovka = 'vysledek';
     const zaznam = { nazev: s.sit.nazev, priste: String(x.priste), splneno: x.splneno === true, ts: Date.now() };
+    s.ts = zaznam.ts; // stejné číslo i při opakovaném uložení, aby rozhovor nevznikl dvakrát
     historie.unshift(zaznam);
     if (ukladat) ukladat(zaznam).catch(() => { chyba = 'Výsledek se nepodařilo uložit do historie.'; kresli(); });
   });
 };
+
+const ulozRozhovor = () => pracuj(async () => {
+  const x = s.hodnoceni, z = { ts: s.ts, sit: s.sit, zpravy: s.zpravy, povedlo: String(x.povedlo), lepe: String(x.lepe), priste: String(x.priste) };
+  try { await rozhovory.doc(String(z.ts)).set(z); } catch (e) { throw { code: e && e.code === 'quota_exceeded' ? 'plno' : 'neulozeno' }; }
+  ulozene.unshift(z);
+  s.ulozeno = true;
+});
+const smazRozhovor = ts => {
+  if (!mazat) { mazat = true; return kresli(); }
+  return pracuj(async () => {
+    try { await rozhovory.doc(String(ts)).delete(); } catch (e) { throw { code: 'nesmazano' }; }
+    ulozene = ulozene.filter(z => z.ts !== ts);
+    s.obrazovka = 'start';
+  });
+};
+CHYBY.neulozeno = 'Rozhovor se nepodařilo uložit. Zkus to znovu.';
+CHYBY.plno = 'Úložiště je plné. Smaž nějaký starší rozhovor a zkus to znovu.';
+CHYBY.nesmazano = 'Rozhovor se nepodařilo smazat. Zkus to znovu.';
 
 // d.start() musí běžet rovnou z klepnutí, nic před ním nesmí čekat
 let zacatekTextu = '', hotovyText = '';
@@ -258,6 +281,8 @@ function start() {
     historie.length > 0 && h('div', { className: 'card' }, h('h2', {}, 'Naposledy'),
       h('p', {}, h('span', { className: 'mute' }, 'Zaměř se na: '), historie[0].priste),
       historie.slice(0, 5).map(x => h('p', { className: 'mute' }, `${x.splneno ? '✓' : '·'} ${x.nazev}, ${new Date(x.ts).toLocaleDateString('cs-CZ')}`))),
+    ulozene.length > 0 && h('div', { className: 'card' }, h('h2', {}, 'Uložené rozhovory'),
+      ulozene.map(z => tl(`${z.sit.nazev}, ${new Date(z.ts).toLocaleDateString('cs-CZ')}`, () => { mazat = false; chyba = null; s.detail = z.ts; s.obrazovka = 'ulozeny'; kresli(); }))),
   ];
 }
 
@@ -316,9 +341,26 @@ function vysledek() {
     h('div', { className: 'card' }, h('h2', {}, 'Příště se zaměř na'), h('p', {}, x.priste)),
     h('div', { className: 'card' }, pruh('Navazoval jsi na druhého', x.navazoval), pruh('Jasné věty', x.jasne), pruh('Jistá slova', x.jiste), h('p', { className: 'mute' }, 'Orientační odhad z přepisu. Tón hlasu Claude neslyší.')),
     hlaska(),
-    h('p', { className: 'mute' }, 'Do historie se ukládá jen název situace a na co se zaměřit. Přepis rozhovoru se zavřením stránky ztratí.'),
+    rozhovory && (s.ulozeno ? h('p', { className: 'stitek', role: 'status' }, 'Rozhovor je uložený. Najdeš ho na úvodní obrazovce.') : tl('Uložit tenhle rozhovor', ulozRozhovor)),
+    !s.ulozeno && h('p', { className: 'mute' }, 'Bez uložení se přepis zavřením stránky ztratí. V historii zůstane jen název situace a na co se zaměřit.'),
     tl('Zkusit znovu totéž', zacni, 'main'),
     tl('Nová situace', () => { s.obrazovka = 'start'; kresli(); }),
+  ];
+}
+
+function ulozeny() {
+  const z = ulozene.find(x => x.ts === s.detail);
+  if (!z) return [h('p', {}, 'Tenhle rozhovor už tu není.'), tl('Zpět', () => { s.obrazovka = 'start'; kresli(); }, 'main')];
+  return [
+    h('div', { className: 'osoba' }, portret(z.sit.postava, 64), h('div', {}, h('h2', {}, z.sit.nazev), h('p', { className: 'mute' }, `${z.sit.jmeno}, ${z.sit.kdo}. ${new Date(z.ts).toLocaleDateString('cs-CZ')}`))),
+    h('p', { className: 'mute' }, z.sit.kde),
+    h('div', { className: 'chat' }, z.zpravy.map(x => h('p', { className: `b ${x.ja ? 'ja' : 'oni'}` }, x.t))),
+    h('div', { className: 'card dobre' }, h('h2', {}, 'Povedlo se'), h('p', {}, z.povedlo)),
+    h('div', { className: 'card' }, h('h2', {}, 'Šlo říct líp'), h('p', {}, `„${z.lepe}“`), h('p', { className: 'mute' }, `Zaměřit se na: ${z.priste}`)),
+    hlaska(),
+    tl('Zpět', () => { s.obrazovka = 'start'; kresli(); }, 'main'),
+    tl('Zahrát tu situaci znovu', () => { s = { ...s, sit: z.sit, zpravy: [], hodnoceni: null, text: '', obrazovka: 'uvod' }; kresli(); }),
+    tl(mazat ? 'Opravdu smazat? Nejde to vrátit' : 'Smazat', () => smazRozhovor(z.ts)),
   ];
 }
 
@@ -332,7 +374,7 @@ let minula = '';
 function kresli() {
   const sFokusem = document.activeElement && document.activeElement.id;
   app.textContent = '';
-  app.append(...{ start, uvod, rozhovor, vysledek }[s.obrazovka]().flat().filter(Boolean));
+  app.append(...{ start, uvod, rozhovor, vysledek, ulozeny }[s.obrazovka]().flat().filter(Boolean));
   if (sFokusem) { const e = document.getElementById(sFokusem); if (e) e.focus({ preventScroll: true }); }
   if (s.obrazovka === 'rozhovor') scrollTo(0, document.body.scrollHeight);
   else if (minula !== s.obrazovka) scrollTo(0, 0);
@@ -358,9 +400,11 @@ function spust(data) {
     const moje = db.collection('data/users/' + id);
     ukladat = x => moje.doc(String(x.ts)).set(x);
     const v = await moje.orderBy('ts', 'desc').limit(10).get();
-    const ulozene = v.docs.map(d => d.data());
-    historie = [...historie.filter(x => !ulozene.some(y => y.ts === x.ts)), ...ulozene];
-    if (s.obrazovka === 'start' && document.activeElement.id !== 'vlastni') kresli();
+    const drive = v.docs.map(d => d.data());
+    historie = [...historie.filter(x => !drive.some(y => y.ts === x.ts)), ...drive];
+    rozhovory = db.collection('data/users/' + id + '/lists/rozhovory');
+    ulozene = (await rozhovory.orderBy('ts', 'desc').limit(200).get()).docs.map(d => d.data());
+    if (s.obrazovka !== 'rozhovor' && document.activeElement.id !== 'vlastni') kresli();
   }).catch(() => {});
 }
 const hot = window.claude && window.claude.hot;
