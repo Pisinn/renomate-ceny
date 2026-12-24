@@ -438,7 +438,7 @@ function pomoc() {
       h('p', {}, 'Opakuješ hlásky nebo slabiky, natahuješ je, nebo tě při řeči chytá křeč? Pomůže ', odkaz('klinický logoped', 'https://www.klinickalogopedie.cz/index.php?pg=verejnost--adresar-logopedickych-pracovist'), '.'),
       h('p', {}, 'Omezuje ti strach z mluvení práci nebo vztahy? Promluv si s praktickým lékařem nebo psychologem.'),
       h('p', {}, 'Zhoršila se ti řeč nově až v dospělosti? Zajdi k lékaři. Když přijde porucha řeči náhle, volej 155.')),
-    karta(h('h2', {}, 'Soukromí'), h('p', {}, 'Nahlas nemá přístup k internetu. Nahrávky i zápisky jsou jen v tomto telefonu a odinstalováním aplikace se smažou. Rozhovor s Claudem je stránka na claude.ai: Claude dostane to, co v něm řekneš, a jen tam se uloží, na co se příště zaměřit.')),
+    karta(h('h2', {}, 'Soukromí'), h('p', {}, 'Nahlas nemá přístup k internetu. Nahrávky i zápisky jsou jen v tomto telefonu a odinstalováním aplikace se smažou. Rozhovor s Claudem je stránka na claude.ai: Claude dostane to, co v něm řekneš, a na stránce zůstane, na co se příště zaměřit. Přepis tam zůstane, jen když ho uložíš.')),
     h('p', { className: 'mute' }, 'Cvičení jsou vlastní, vycházejí ze studií o mluvení. Jako celek nejsou ověřená a nenahrazují odbornou péči.'),
   ];
 }
